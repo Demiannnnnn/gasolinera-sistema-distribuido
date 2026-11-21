@@ -1,8 +1,6 @@
-version: '3.8'
-
 services:
   
-   # --- bases de datos ---
+  # --- bases de datos ---
   
   # db para la empresa independiente capa 3 
   db_empresa:
@@ -10,10 +8,11 @@ services:
     container_name: db_empresa
     restart: unless-stopped
     env_file:
-      - ./.env 
+      - path: ./.env
+        required: false
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
       POSTGRES_DB: db_empresa
     ports:
       - "5435:5432" # Expuesto al host
@@ -27,40 +26,43 @@ services:
     container_name: db_distribuidor_1
     restart: unless-stopped
     env_file:
-      - ./.env 
+      - path: ./.env
+        required: false
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
       POSTGRES_DB: db_distribuidor_1
     volumes:
       - db_distribuidor1_data:/var/lib/postgresql/data
       - ./db/db_distribuidor_1.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
-  #  DB Local para Distribuidor 2
+  # DB Local para Distribuidor 2
   db_distribuidor2:
     image: postgres:15-alpine
     container_name: db_distribuidor_2
     restart: unless-stopped
     env_file:
-      - ./.env 
+      - path: ./.env
+        required: false
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
       POSTGRES_DB: db_distribuidor_2
     volumes:
       - db_distribuidor2_data:/var/lib/postgresql/data
       - ./db/db_distribuidor_2.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
-  #  DB Local para Distribuidor 3
+  # DB Local para Distribuidor 3
   db_distribuidor3:
     image: postgres:15-alpine
     container_name: db_distribuidor_3
     restart: unless-stopped
     env_file:
-      - ./.env 
+      - path: ./.env
+        required: false
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
       POSTGRES_DB: db_distribuidor_3
     volumes:
       - db_distribuidor3_data:/var/lib/postgresql/data
@@ -76,19 +78,19 @@ services:
     container_name: empresa
     restart: unless-stopped
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     ports:
       - "8081:8081"
     environment:
-      # Conexión a su propia DB
-      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db_empresa:5432/db_empresa?sslmode=disable"
-      DISTRIBUIDOR_1_HOST: "distribuidor1:8081"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-CHANGE_ME}@db_empresa:5432/db_empresa?sslmode=disable"
+      DISTRIBUIDOR_1_HOST: "distribuidor1:8080"
       DISTRIBUIDOR_2_HOST: "distribuidor2:8083"
       DISTRIBUIDOR_3_HOST: "distribuidor3:8084"
     depends_on:
       - db_empresa
 
-  #  Backend Distribuidor 1 (Nivel 2)
+  # Backend Distribuidor 1 (Nivel 2)
   distribuidor1:
     build:
       context: ./backend/distribuidor
@@ -96,19 +98,20 @@ services:
     container_name: distribuidor1
     restart: unless-stopped
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     ports:
       - "8080:8080"
     environment:
-      DB_HOST_INTERNAL: "db_distribuidor1" 
-      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DB_HOST_INTERNAL}:5432/db_distribuidor_1?sslmode=disable"
-      EMPRESA_HOST: "${EMPRESA_HOST}"
-      DISTRIBUIDOR_ID: "${DISTRIBUIDOR_1_ID}"
+      DB_HOST_INTERNAL: "${DB_HOST_INTERNAL_1:-db_distribuidor1}"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-CHANGE_ME}@${DB_HOST_INTERNAL_1:-db_distribuidor1}:5432/db_distribuidor_1?sslmode=disable"
+      EMPRESA_HOST: "${EMPRESA_HOST:-empresa:8081}"
+      DISTRIBUIDOR_ID: "${DISTRIBUIDOR_1_ID:-DISTRIBUIDOR_1}"
     depends_on:
       - db_distribuidor1
       - empresa
 
-  #  Backend Distribuidor 2 (Nivel 2)
+  # Backend Distribuidor 2 (Nivel 2)
   distribuidor2:
     build:
       context: ./backend/distribuidor
@@ -116,19 +119,20 @@ services:
     container_name: distribuidor2
     restart: unless-stopped
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     ports:
       - "8083:8083"
     environment:
-      DB_HOST_INTERNAL: "db_distribuidor2" 
-      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DB_HOST_INTERNAL}:5432/db_distribuidor_2?sslmode=disable"
-      EMPRESA_HOST: "${EMPRESA_HOST}"
-      DISTRIBUIDOR_ID: "${DISTRIBUIDOR_2_ID}"
+      DB_HOST_INTERNAL: "${DB_HOST_INTERNAL_2:-db_distribuidor2}"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-CHANGE_ME}@${DB_HOST_INTERNAL_2:-db_distribuidor2}:5432/db_distribuidor_2?sslmode=disable"
+      EMPRESA_HOST: "${EMPRESA_HOST:-empresa:8081}"
+      DISTRIBUIDOR_ID: "${DISTRIBUIDOR_2_ID:-DISTRIBUIDOR_2}"
     depends_on:
       - db_distribuidor2
       - empresa
 
-  # 🚚 Backend Distribuidor 3 (Nivel 2)
+  # Backend Distribuidor 3 (Nivel 2)
   distribuidor3:
     build:
       context: ./backend/distribuidor
@@ -136,21 +140,22 @@ services:
     container_name: distribuidor3
     restart: unless-stopped
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     ports:
       - "8084:8084"
     environment:
-      DB_HOST_INTERNAL: "db_distribuidor3" 
-      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${DB_HOST_INTERNAL}:5432/db_distribuidor_3?sslmode=disable"
-      EMPRESA_HOST: "${EMPRESA_HOST}"
-      DISTRIBUIDOR_ID: "${DISTRIBUIDOR_3_ID}"
+      DB_HOST_INTERNAL: "${DB_HOST_INTERNAL_3:-db_distribuidor3}"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-CHANGE_ME}@${DB_HOST_INTERNAL_3:-db_distribuidor3}:5432/db_distribuidor_3?sslmode=disable"
+      EMPRESA_HOST: "${EMPRESA_HOST:-empresa:8081}"
+      DISTRIBUIDOR_ID: "${DISTRIBUIDOR_3_ID:-DISTRIBUIDOR_3}"
     depends_on:
       - db_distribuidor3
       - empresa
 
-  # === FRONT ENDS (Se mantienen sin cambios, solo dependen de los nuevos backends) ===
+  # === FRONT ENDS ===
 
-  # 🖥️ Empresa UI
+  # Empresa UI
   empresa-ui:
     build:
       context: ./frontend/empresa-ui
@@ -167,7 +172,7 @@ services:
     depends_on:
       - empresa
 
-  # 🖥️ Distribuidor 1 UI
+  # Distribuidor 1 UI
   distribuidor1-ui:
     build:
       context: ./frontend/distribuidor-ui
@@ -185,7 +190,7 @@ services:
     depends_on:
       - distribuidor1
 
-  # 🖥️ Distribuidor 2 UI
+  # Distribuidor 2 UI
   distribuidor2-ui:
     build:
       context: ./frontend/distribuidor-ui
@@ -203,7 +208,7 @@ services:
     depends_on:
       - distribuidor2
 
-  # 🖥️ Distribuidor 3 UI
+  # Distribuidor 3 UI
   distribuidor3-ui:
     build:
       context: ./frontend/distribuidor-ui
@@ -221,13 +226,7 @@ services:
     depends_on:
       - distribuidor3
 
-  # Surtidores integrados
-  # Nota: el servicio `surtidor` se ha eliminado del backend. Los surtidores
-  # se modelarán como estructuras dentro de cada servicio `distribuidor`.
-  # Si todavía necesitas una UI para pruebas locales, puedes mantener
-  # ./frontend/surtidor-ui y ejecutar su servidor por separado.
-
-# Define los volúmenes para persistir los datos de cada DB
+# Volúmenes para persistir los datos de cada DB
 volumes:
   db_empresa_data:
   db_distribuidor1_data:
