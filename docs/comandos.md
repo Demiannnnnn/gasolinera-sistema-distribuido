@@ -1,4 +1,9 @@
+# Comandos de Ejecución
 
-# Comando para inicar solmente un distirbuidor y probarlo en el front, backend y base de datos:
+## Iniciar solamente un distribuidor
 
+Comando para iniciar solamente un distribuidor y probarlo en el frontend, backend y base de datos:
+
+```bash
 docker-compose up -d --no-deps db_distribuidor1 distribuidor1 distribuidor1-ui
+```
