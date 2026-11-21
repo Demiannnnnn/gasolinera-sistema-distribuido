@@ -1,8 +1,13 @@
 import { render, screen } from '@testing-library/react';
+import axios from 'axios';
 import App from './App';
 
-test('renders learn react link', () => {
+jest.mock('axios');
+
+test('renders monitor de distribuidores header', () => {
+  axios.get.mockReturnValue(new Promise(() => {}));
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  const headerElement = screen.getByText(/Monitor de Distribuidores/i);
+  expect(headerElement).toBeInTheDocument();
 });
+
