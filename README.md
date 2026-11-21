@@ -78,5 +78,9 @@ Cada distribuidor expone los siguientes endpoints HTTP (ejemplo para Distribuido
   ```
 - **Tests de Frontend:**
   ```bash
-  cd frontend/distribuidor-ui && CI=true npm test -- --watchAll=false
+  # Con Docker (recomendado, sin requerir Node/npm en el host):
+  docker run --rm -v $(pwd)/frontend/distribuidor-ui:/app -w /app node:18-alpine sh -c "npm ci && CI=true npm test -- --watchAll=false"
+
+  # O en el host (requiere npm install previo):
+  cd frontend/distribuidor-ui && npm install && CI=true npm test -- --watchAll=false
   ```

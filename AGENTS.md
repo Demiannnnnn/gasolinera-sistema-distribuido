@@ -26,6 +26,9 @@ Sistema distribuido para gasolineras (Unidad 2 de Sistemas Distribuidos) que sim
 ```bash
 # Preparar archivo de variables de entorno
 cp .env.example .env
+
+# Instalar dependencias de frontend en el host (opcional, si se cuenta con Node.js)
+cd frontend/distribuidor-ui && npm install && cd ../..
 ```
 
 ### Ejecución
@@ -49,7 +52,10 @@ docker compose config
 docker run --rm -v $(pwd)/backend/distribuidor:/app -w /app golang:1.25-alpine go vet ./...
 docker run --rm -v $(pwd)/backend/empresa:/app -w /app golang:1.25-alpine go vet ./...
 
-# Tests de frontend
+# Tests de frontend containerizados con Docker (recomendado, sin requerir Node en host)
+docker run --rm -v $(pwd)/frontend/distribuidor-ui:/app -w /app node:18-alpine sh -c "npm ci && CI=true npm test -- --watchAll=false"
+
+# Tests de frontend en el host (requiere npm install o npm ci previo)
 cd frontend/distribuidor-ui && CI=true npm test -- --watchAll=false
 ```
 
